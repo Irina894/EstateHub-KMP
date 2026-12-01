@@ -3,6 +3,7 @@ package ua.edu.chnu.estatehub.domain.repository
 import kotlinx.coroutines.flow.StateFlow
 import ua.edu.chnu.estatehub.domain.model.AppSettings
 import ua.edu.chnu.estatehub.domain.model.AuthResult
+import ua.edu.chnu.estatehub.domain.model.CatalogPage
 import ua.edu.chnu.estatehub.domain.model.Listing
 import ua.edu.chnu.estatehub.domain.model.ThemeMode
 import ua.edu.chnu.estatehub.domain.model.UserProfile
@@ -40,4 +41,12 @@ interface ListingsRepository {
 interface FavoritesRepository {
     val favoriteIds: StateFlow<Set<Long>>
     fun toggle(id: Long)
+}
+
+/**
+ * Каталог із пагінацією. Жодних типів Paging тут немає: репозиторій віддає звичайну сторінку
+ * або помилку в Result, а Paging 3 використовується лише в шарі presentation.
+ */
+interface CatalogRepository {
+    suspend fun getPage(limit: Int, offset: Int): Result<CatalogPage>
 }

@@ -65,8 +65,10 @@ fun SettingsScreen(
 ) {
     var showAbout by remember { mutableStateOf(false) }
 
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .widthIn(max = 640.dp)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp),
@@ -151,6 +153,7 @@ fun SettingsScreen(
                 }
             }
         }
+    }
     }
 
     if (showAbout) {

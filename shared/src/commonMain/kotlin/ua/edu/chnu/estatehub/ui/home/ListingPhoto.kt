@@ -25,7 +25,7 @@ import org.jetbrains.compose.resources.painterResource
 import ua.edu.chnu.estatehub.domain.model.Listing
 import ua.edu.chnu.estatehub.resources.*
 
-internal fun photosOf(id: Long): List<DrawableResource> = when (id) {
+internal fun photosOf(id: Long): List<DrawableResource> = when ((id - 1) % 6 + 1) {
     1L -> listOf(Res.drawable.listing_1, Res.drawable.listing_1_2, Res.drawable.listing_1_3)
     2L -> listOf(Res.drawable.listing_2, Res.drawable.listing_2_2, Res.drawable.listing_2_3)
     3L -> listOf(Res.drawable.listing_3, Res.drawable.listing_3_2, Res.drawable.listing_3_3)

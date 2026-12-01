@@ -100,4 +100,15 @@
     <string name="details_realtor">Рієлтор</string>
     <string name="details_write">Написати</string>
     <string name="details_call">Подзвонити</string>
+
+    <!-- Каталог (Paging) -->
+    <string name="tab_catalog">Каталог</string>
+    <string name="catalog_title">Каталог</string>
+    <string name="catalog_refresh">Оновити</string>
+    <string name="catalog_retry">Повторити</string>
+    <string name="catalog_end">Це все</string>
+    <string name="catalog_empty_title">Поки порожньо</string>
+    <string name="catalog_empty">Каталог порожній. Спробуйте оновити.</string>
+    <string name="catalog_select_title">Оберіть елемент</string>
+    <string name="catalog_select_hint">Тут з’являться деталі.</string>
 </resources>

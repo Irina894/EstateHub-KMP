@@ -42,10 +42,10 @@ class ValidationUseCaseTests {
     }
 }
 
-private class FakeOnboardingRepository(var completed: Boolean = false) : OnboardingRepository {
-    override fun isCompleted() = completed
+private class FakeOnboardingRepository(private var done: Boolean = false) : OnboardingRepository {
+    override fun isCompleted() = done
     override fun setCompleted(completed: Boolean) {
-        this.completed = completed
+        done = completed
     }
 }
 

@@ -5,13 +5,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +31,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,6 +53,9 @@ import ua.edu.chnu.estatehub.domain.model.Listing
 import ua.edu.chnu.estatehub.domain.model.ListingCategory
 import ua.edu.chnu.estatehub.navigation.Route
 import ua.edu.chnu.estatehub.resources.*
+import ua.edu.chnu.estatehub.ui.adaptive.rememberAdaptiveInfo
+import ua.edu.chnu.estatehub.ui.catalog.CatalogRoute
+import ua.edu.chnu.estatehub.ui.catalog.CatalogViewModel
 import ua.edu.chnu.estatehub.ui.common.EmptyState
 import ua.edu.chnu.estatehub.ui.common.OverlayIconButton
 import ua.edu.chnu.estatehub.ui.settings.SettingsRoute
@@ -54,49 +65,88 @@ import ua.edu.chnu.estatehub.ui.settings.SettingsViewModel
 @Composable
 fun HomeRoute(
     homeViewModel: HomeViewModel,
+    catalogViewModel: CatalogViewModel,
     settingsViewModel: SettingsViewModel,
     onNavigate: (Route) -> Unit,
     onOpenDetails: (Long) -> Unit,
 ) {
     val state by homeViewModel.state.collectAsState()
+    val twoPane = rememberAdaptiveInfo().useTwoPane
+    val tabs = listOf(
+        TabSpec(HomeTab.FEED, stringResource(Res.string.tab_catalog), Res.drawable.ic_home, Res.drawable.ic_home),
+        TabSpec(HomeTab.SEARCH, stringResource(Res.string.tab_search), Res.drawable.ic_search, Res.drawable.ic_search),
+        TabSpec(HomeTab.FAVORITES, stringResource(Res.string.tab_favorites), Res.drawable.ic_favorite_border, Res.drawable.ic_favorite),
+        TabSpec(HomeTab.SETTINGS, stringResource(Res.string.tab_settings), Res.drawable.ic_tune, Res.drawable.ic_tune),
+    )
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        // вузький екран: нижня панель; широкий екран: бічна NavigationRail (див. нижче)
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                TabItem(
-                    selected = state.tab == HomeTab.SEARCH,
-                    label = stringResource(Res.string.tab_search),
-                    icon = Res.drawable.ic_search,
-                    selectedIcon = Res.drawable.ic_search,
-                    onClick = { homeViewModel.onIntent(HomeIntent.SelectTab(HomeTab.SEARCH)) },
-                )
-                TabItem(
-                    selected = state.tab == HomeTab.FAVORITES,
-                    label = stringResource(Res.string.tab_favorites),
-                    icon = Res.drawable.ic_favorite_border,
-                    selectedIcon = Res.drawable.ic_favorite,
-                    onClick = { homeViewModel.onIntent(HomeIntent.SelectTab(HomeTab.FAVORITES)) },
-                )
-                TabItem(
-                    selected = state.tab == HomeTab.SETTINGS,
-                    label = stringResource(Res.string.tab_settings),
-                    icon = Res.drawable.ic_tune,
-                    selectedIcon = Res.drawable.ic_tune,
-                    onClick = { homeViewModel.onIntent(HomeIntent.SelectTab(HomeTab.SETTINGS)) },
-                )
+            if (!twoPane) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    tabs.forEach { spec ->
+                        TabItem(
+                            selected = state.tab == spec.tab,
+                            label = spec.label,
+                            icon = spec.icon,
+                            selectedIcon = spec.selectedIcon,
+                            onClick = { homeViewModel.onIntent(HomeIntent.SelectTab(spec.tab)) },
+                        )
+                    }
+                }
             }
         },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-            when (state.tab) {
-                HomeTab.SEARCH -> SearchTab(state = state, onIntent = homeViewModel::onIntent, onOpen = onOpenDetails)
-                HomeTab.FAVORITES -> FavoritesTab(state = state, onIntent = homeViewModel::onIntent, onOpen = onOpenDetails)
-                HomeTab.SETTINGS -> SettingsRoute(viewModel = settingsViewModel, onNavigate = onNavigate)
+        Row(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (twoPane) {
+                NavigationRail(
+                    modifier = Modifier.width(112.dp), // 80 dp за замовчуванням обрізає "Налаштування"
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ) {
+                    Spacer(Modifier.weight(1f))
+                    tabs.forEach { spec ->
+                        val selected = state.tab == spec.tab
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { homeViewModel.onIntent(HomeIntent.SelectTab(spec.tab)) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.secondary,
+                                selectedTextColor = MaterialTheme.colorScheme.secondary,
+                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            icon = {
+                                Icon(
+                                    painter = painterResource(if (selected) spec.selectedIcon else spec.icon),
+                                    contentDescription = null,
+                                )
+                            },
+                            label = { Text(spec.label) },
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                when (state.tab) {
+                    HomeTab.FEED -> CatalogRoute(viewModel = catalogViewModel)
+                    HomeTab.SEARCH -> SearchTab(state = state, onIntent = homeViewModel::onIntent, onOpen = onOpenDetails)
+                    HomeTab.FAVORITES -> FavoritesTab(state = state, onIntent = homeViewModel::onIntent, onOpen = onOpenDetails)
+                    HomeTab.SETTINGS -> SettingsRoute(viewModel = settingsViewModel, onNavigate = onNavigate)
+                }
             }
         }
     }
 }
+
+private data class TabSpec(
+    val tab: HomeTab,
+    val label: String,
+    val icon: DrawableResource,
+    val selectedIcon: DrawableResource,
+)
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TabItem(
@@ -130,12 +180,14 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
 private fun SearchTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpen: (Long) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
 
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 300.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
                     text = stringResource(Res.string.home_title),
@@ -158,7 +210,7 @@ private fun SearchTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpen: 
         }
 
         if (state.listings.isEmpty()) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 EmptyState(
                     icon = Res.drawable.ic_search,
                     title = stringResource(Res.string.home_empty_title),
@@ -180,12 +232,14 @@ private fun SearchTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpen: 
 
 @Composable
 private fun FavoritesTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpen: (Long) -> Unit) {
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 300.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 text = stringResource(Res.string.tab_favorites),
                 style = MaterialTheme.typography.headlineMedium,
@@ -193,7 +247,7 @@ private fun FavoritesTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpe
             )
         }
         if (state.favorites.isEmpty()) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 EmptyState(
                     icon = Res.drawable.ic_favorite_border,
                     title = stringResource(Res.string.favorites_empty_title),
@@ -233,17 +287,21 @@ private fun CategoryChips(selected: ListingCategory?, onSelect: (ListingCategory
 }
 
 @Composable
-private fun ListingCard(
+internal fun ListingCard(
     listing: Listing,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
+    selected: Boolean = false,
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant,
+        ),
     ) {
         Box(modifier = Modifier.fillMaxWidth().height(184.dp)) {
             ListingImage(listing)

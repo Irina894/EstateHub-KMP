@@ -10,7 +10,10 @@ import ua.edu.chnu.estatehub.data.AuthRepositoryImpl
 import ua.edu.chnu.estatehub.data.local.KSafeTokenStorage
 import ua.edu.chnu.estatehub.data.local.TokenStorage
 import ua.edu.chnu.estatehub.data.remote.ApiJson
+import ua.edu.chnu.estatehub.data.CatalogRepositoryImpl
 import ua.edu.chnu.estatehub.data.remote.AuthApi
+import ua.edu.chnu.estatehub.data.remote.CatalogApi
+import ua.edu.chnu.estatehub.data.remote.FakeCatalogApi
 import ua.edu.chnu.estatehub.data.remote.ProfileApi
 import ua.edu.chnu.estatehub.data.remote.TokenRefresher
 import ua.edu.chnu.estatehub.data.remote.createAuthorizedClient
@@ -20,9 +23,11 @@ import org.koin.core.qualifier.named
 import ua.edu.chnu.estatehub.data.OnboardingRepositoryImpl
 import ua.edu.chnu.estatehub.domain.repository.AppSettingsRepository
 import ua.edu.chnu.estatehub.domain.repository.AuthRepository
+import ua.edu.chnu.estatehub.domain.repository.CatalogRepository
 import ua.edu.chnu.estatehub.domain.repository.FavoritesRepository
 import ua.edu.chnu.estatehub.domain.repository.ListingsRepository
 import ua.edu.chnu.estatehub.domain.repository.OnboardingRepository
+import ua.edu.chnu.estatehub.domain.usecase.GetCatalogPageUseCase
 import ua.edu.chnu.estatehub.domain.usecase.GetCurrentUserUseCase
 import ua.edu.chnu.estatehub.domain.usecase.GetListingByIdUseCase
 import ua.edu.chnu.estatehub.domain.usecase.GetListingsUseCase
@@ -43,6 +48,7 @@ import ua.edu.chnu.estatehub.domain.usecase.UpdateThemeModeUseCase
 import ua.edu.chnu.estatehub.domain.usecase.ValidatePasswordUseCase
 import ua.edu.chnu.estatehub.domain.usecase.ValidateUsernameUseCase
 import ua.edu.chnu.estatehub.ui.auth.AuthViewModel
+import ua.edu.chnu.estatehub.ui.catalog.CatalogViewModel
 import ua.edu.chnu.estatehub.ui.details.DetailsViewModel
 import ua.edu.chnu.estatehub.ui.home.HomeViewModel
 import ua.edu.chnu.estatehub.ui.main.MainViewModel
@@ -65,6 +71,9 @@ val appModule = module {
     single { TokenRefresher(get(), get()) }
     single<HttpClient>(named(AUTHORIZED_CLIENT)) { createAuthorizedClient(get(), get(), ApiJson) }
     single { ProfileApi(get(named(AUTHORIZED_CLIENT))) }
+    // Поки Catalog API недоступний за HTTP, пагіновані дані віддає FakeCatalogApi (див. його опис)
+    single<CatalogApi> { FakeCatalogApi(seeds = get<ListingsRepository>().getAll()) }
+    single<CatalogRepository> { CatalogRepositoryImpl(get()) }
     single<AuthRepository> { AuthRepositoryImpl(get(), get(), get()) }
     single<AppSettingsRepository> { AppSettingsRepositoryImpl(get()) }
     single<ListingsRepository> { InMemoryListingsRepository() }
@@ -88,6 +97,7 @@ val appModule = module {
     factory { UpdateNotificationsUseCase(get()) }
     factory { GetListingsUseCase(get()) }
     factory { GetListingByIdUseCase(get()) }
+    factory { GetCatalogPageUseCase(get()) }
     factory { ObserveFavoritesUseCase(get()) }
     factory { ToggleFavoriteUseCase(get()) }
 
@@ -96,6 +106,7 @@ val appModule = module {
     viewModel { OnboardingViewModel(get(), get()) }
     viewModel { AuthViewModel(get(), get(), get()) }
     viewModel { HomeViewModel(get(), get(), get()) }
+    viewModel { CatalogViewModel(get(), get(), get()) }
     viewModel { DetailsViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get()) }
 }

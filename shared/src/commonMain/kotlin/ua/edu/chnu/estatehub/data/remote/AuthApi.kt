@@ -30,7 +30,7 @@ class ProfileApi(private val client: HttpClient) {
     suspend fun me(): UserDto = client.get("auth/me").bodyOrThrow()
 }
 
-private suspend inline fun <reified T> HttpResponse.bodyOrThrow(): T {
+internal suspend inline fun <reified T> HttpResponse.bodyOrThrow(): T {
     if (!status.isSuccess()) throw ApiException(status.value)
     return body()
 }

@@ -3,6 +3,8 @@ package ua.edu.chnu.estatehub.ui.details
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -62,6 +65,7 @@ fun DetailsScreen(
     state: DetailsState,
     onIntent: (DetailsIntent) -> Unit,
     onBack: () -> Unit,
+    showBack: Boolean = true,
 ) {
     val listing = state.listing
     val realtor = listing?.details?.realtor
@@ -94,9 +98,9 @@ fun DetailsScreen(
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = if (showBack) Arrangement.SpaceBetween else Arrangement.End,
             ) {
-                OverlayIconButton(
+                if (showBack) OverlayIconButton(
                     icon = Res.drawable.ic_arrow_back,
                     contentDescription = stringResource(Res.string.details_back),
                     onClick = onBack,
@@ -115,26 +119,37 @@ fun DetailsScreen(
     }
 }
 
+/** На широкій області (>= 720 dp, незалежно від розміру вікна) фото ліворуч, інформація праворуч. */
 @Composable
 private fun DetailsContent(listing: Listing) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        if (maxWidth >= 720.dp) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) { ListingGallery(listing) }
+                Column(modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                    // зверху залишаємо місце під кнопку "Обране", що лежить поверх екрана
+                    DetailsInfo(listing, topPadding = 64.dp)
+                }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Box(modifier = Modifier.fillMaxWidth().height(300.dp)) { ListingGallery(listing) }
+                DetailsInfo(listing, topPadding = 20.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailsInfo(listing: Listing, topPadding: Dp) {
     val d = listing.details
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .widthIn(max = 720.dp)
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = topPadding, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
-            ListingGallery(listing)
-        }
-
-        Column(
-            modifier = Modifier
-                .widthIn(max = 720.dp)
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally)
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = "$" + formatThousands(listing.priceUsd),
@@ -227,7 +242,6 @@ private fun DetailsContent(listing: Listing) {
             }
 
             Spacer(Modifier.height(8.dp))
-        }
     }
 }
 

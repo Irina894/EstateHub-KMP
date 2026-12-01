@@ -3,10 +3,10 @@ package ua.edu.chnu.estatehub.ui.home
 import ua.edu.chnu.estatehub.domain.model.Listing
 import ua.edu.chnu.estatehub.domain.model.ListingCategory
 
-enum class HomeTab { SEARCH, FAVORITES, SETTINGS }
+enum class HomeTab { FEED, SEARCH, FAVORITES, SETTINGS }
 
 data class HomeState(
-    val tab: HomeTab = HomeTab.SEARCH,
+    val tab: HomeTab = HomeTab.FEED,
     val query: String = "",
     val category: ListingCategory? = null,
     val listings: List<Listing> = emptyList(),
