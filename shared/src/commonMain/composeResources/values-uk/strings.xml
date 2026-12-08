@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">EstateHub</string>
+    <string name="dialog_ok">OK</string>
 
+    <!-- Onboarding -->
     <string name="onboarding_skip">Пропустити</string>
     <string name="onboarding_next">Далі</string>
     <string name="onboarding_get_started">Почати</string>
@@ -17,8 +19,103 @@
     <string name="onboarding_title_4">Спілкуйтесь і укладайте угоду</string>
     <string name="onboarding_desc_4">Пишіть власникам і рієлторам, робіть пропозицію та підписуйте договір, не виходячи з додатка.</string>
 
-    <string name="home_title">Ласкаво просимо до EstateHub</string>
-    <string name="home_subtitle">Оголошення з API EstateHub з’являться тут у наступних лабораторних.</string>
-    <string name="home_dark_theme">Темна тема</string>
-    <string name="home_show_onboarding">Показати вступ ще раз</string>
+    <!-- Auth -->
+    <string name="auth_title">З поверненням</string>
+    <string name="auth_subtitle">Увійдіть, щоб побачити збережені оселі та заявки.</string>
+    <string name="auth_username">Ім’я користувача</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_toggle_password">Показати або приховати пароль</string>
+    <string name="auth_sign_in">Увійти</string>
+    <string name="auth_demo_hint">Тестовий сервер dummyjson.com. Спробуйте логін emilys, пароль emilyspass.</string>
+
+    <string name="error_username_empty">Введіть ім’я користувача</string>
+    <string name="error_username_short">Щонайменше 3 символи</string>
+    <string name="error_username_long">Не більше 32 символів</string>
+    <string name="error_username_chars">Лише літери, цифри та . _ -</string>
+    <string name="error_password_empty">Введіть пароль</string>
+    <string name="error_password_short">Щонайменше 8 символів</string>
+    <string name="error_password_letter">Додайте хоча б одну літеру</string>
+    <string name="error_password_digit">Додайте хоча б одну цифру</string>
+    <string name="error_invalid_credentials">Неправильне ім’я або пароль</string>
+    <string name="error_network">Немає з’єднання. Спробуйте ще раз.</string>
+    <string name="error_server">Помилка сервера. Спробуйте пізніше.</string>
+
+    <!-- Home -->
+    <string name="home_title">Оголошення</string>
+    <string name="home_search_hint">Пошук за містом чи вулицею</string>
+    <string name="home_empty_title">Нічого не знайдено</string>
+    <string name="home_empty">Змініть запит або категорію.</string>
+    <string name="favorites_empty_title">Поки немає обраних</string>
+    <string name="favorites_empty">Натисніть серце на оголошенні, щоб зберегти його тут.</string>
+
+    <string name="tab_search">Пошук</string>
+    <string name="tab_favorites">Обрані</string>
+    <string name="tab_settings">Налаштування</string>
+
+    <string name="category_all">Усі</string>
+    <string name="category_apartments">Квартири</string>
+    <string name="category_houses">Будинки</string>
+    <string name="category_land">Ділянки</string>
+    <string name="category_offices">Офіси</string>
+
+    <string name="listing_rooms">%1$d кімн.</string>
+    <string name="listing_area">%1$d м²</string>
+    <string name="listing_floor">%1$d поверх</string>
+    <string name="listing_floors">%1$d поверхи</string>
+    <string name="listing_land">%1$d соток</string>
+    <string name="listing_per_sqm">%1$s / м²</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_language">Мова</string>
+    <string name="language_uk">Українська</string>
+    <string name="language_en">English</string>
+    <string name="settings_theme">Тема</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+    <string name="theme_system">Системна</string>
+    <string name="settings_notifications">Нові оголошення</string>
+    <string name="settings_show_onboarding">Показати вступ ще раз</string>
+    <string name="settings_about">Про застосунок</string>
+    <string name="settings_about_text">EstateHub — клієнт для нерухомості на Kotlin Multiplatform і Compose Multiplatform.</string>
+    <string name="settings_account">Обліковий запис</string>
+    <string name="settings_guest">Гість</string>
+    <string name="settings_sign_out">Вийти</string>
+
+    <!-- Details -->
+    <string name="details_back">Назад</string>
+    <string name="details_not_found">Оголошення не знайдено</string>
+    <string name="details_rooms">Кімнати</string>
+    <string name="details_area">Площа</string>
+    <string name="details_floor">Поверх</string>
+    <string name="details_floors">Поверхів</string>
+    <string name="details_land">Ділянка</string>
+    <string name="details_floor_of">%1$d з %2$d</string>
+    <string name="details_description">Опис</string>
+    <string name="details_features">Характеристики</string>
+    <string name="details_building_type">Тип будинку</string>
+    <string name="details_heating">Опалення</string>
+    <string name="details_condition">Стан</string>
+    <string name="details_year">Рік побудови</string>
+    <string name="details_realtor">Рієлтор</string>
+    <string name="details_write">Написати</string>
+    <string name="details_call">Подзвонити</string>
+
+    <!-- Каталог (Paging) -->
+    <string name="tab_catalog">Каталог</string>
+    <string name="catalog_title">Каталог</string>
+    <string name="catalog_refresh">Оновити</string>
+    <string name="catalog_retry">Повторити</string>
+    <string name="catalog_end">Це все</string>
+    <string name="catalog_empty_title">Поки порожньо</string>
+    <string name="catalog_empty">Каталог порожній. Спробуйте оновити.</string>
+    <string name="catalog_select_title">Оберіть елемент</string>
+    <string name="catalog_select_hint">Тут з’являться деталі.</string>
+
+    <string name="saved_title">Збережені оголошення</string>
+    <string name="saved_empty_title">Поки нічого не збережено</string>
+    <string name="saved_empty">Натисніть серце на оголошенні в каталозі, щоб зберегти його в локальній базі даних.</string>
+    <string name="saved_realtors_title">Рієлтори</string>
+    <string name="saved_realtor_count">Збережених оголошень: %1$d</string>
+    <string name="tab_saved">Збережені</string>
 </resources>
