@@ -1,0 +1,33 @@
+package ua.edu.chnu.estatehub.data.local.db
+
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+
+@Database(
+    entities = [RealtorEntity::class, PropertyEntity::class, PropertyDetailsEntity::class],
+    version = 1,
+)
+@ConstructedBy(EstateHubDatabaseConstructor::class)
+abstract class EstateHubDatabase : RoomDatabase() {
+    abstract fun realtorDao(): RealtorDao
+    abstract fun propertyDao(): PropertyDao
+    abstract fun propertyDetailsDao(): PropertyDetailsDao
+}
+
+// actual-реалізації цього об'єкта генерує Room-компілятор (KSP) для кожної платформи
+@Suppress("KotlinNoActualForExpect")
+expect object EstateHubDatabaseConstructor : RoomDatabaseConstructor<EstateHubDatabase> {
+    override fun initialize(): EstateHubDatabase
+}
+
+/** Єдина точка створення бази: однаковий драйвер SQLite (bundled) і корутинний контекст запитів на всіх платформах. */
+fun getRoomDatabase(builder: RoomDatabase.Builder<EstateHubDatabase>): EstateHubDatabase =
+    builder
+        .setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(Dispatchers.IO)
+        .build()

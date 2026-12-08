@@ -56,16 +56,19 @@ import ua.edu.chnu.estatehub.resources.*
 import ua.edu.chnu.estatehub.ui.adaptive.rememberAdaptiveInfo
 import ua.edu.chnu.estatehub.ui.catalog.CatalogRoute
 import ua.edu.chnu.estatehub.ui.catalog.CatalogViewModel
+import ua.edu.chnu.estatehub.ui.saved.SavedRoute
+import ua.edu.chnu.estatehub.ui.saved.SavedViewModel
 import ua.edu.chnu.estatehub.ui.common.EmptyState
 import ua.edu.chnu.estatehub.ui.common.OverlayIconButton
 import ua.edu.chnu.estatehub.ui.settings.SettingsRoute
 import ua.edu.chnu.estatehub.ui.settings.SettingsViewModel
 
-/** Головний екран: нижня навігація (Пошук / Обрані / Налаштування). Вкладка зберігається у ViewModel. */
+/** Головний екран: нижня навігація (Каталог з мережі / Пошук / Збережені з БД / Налаштування). Вкладка зберігається у ViewModel. */
 @Composable
 fun HomeRoute(
     homeViewModel: HomeViewModel,
     catalogViewModel: CatalogViewModel,
+    savedViewModel: SavedViewModel,
     settingsViewModel: SettingsViewModel,
     onNavigate: (Route) -> Unit,
     onOpenDetails: (Long) -> Unit,
@@ -75,7 +78,7 @@ fun HomeRoute(
     val tabs = listOf(
         TabSpec(HomeTab.FEED, stringResource(Res.string.tab_catalog), Res.drawable.ic_home, Res.drawable.ic_home),
         TabSpec(HomeTab.SEARCH, stringResource(Res.string.tab_search), Res.drawable.ic_search, Res.drawable.ic_search),
-        TabSpec(HomeTab.FAVORITES, stringResource(Res.string.tab_favorites), Res.drawable.ic_favorite_border, Res.drawable.ic_favorite),
+        TabSpec(HomeTab.FAVORITES, stringResource(Res.string.tab_saved), Res.drawable.ic_favorite_border, Res.drawable.ic_favorite),
         TabSpec(HomeTab.SETTINGS, stringResource(Res.string.tab_settings), Res.drawable.ic_tune, Res.drawable.ic_tune),
     )
 
@@ -133,7 +136,7 @@ fun HomeRoute(
                 when (state.tab) {
                     HomeTab.FEED -> CatalogRoute(viewModel = catalogViewModel)
                     HomeTab.SEARCH -> SearchTab(state = state, onIntent = homeViewModel::onIntent, onOpen = onOpenDetails)
-                    HomeTab.FAVORITES -> FavoritesTab(state = state, onIntent = homeViewModel::onIntent, onOpen = onOpenDetails)
+                    HomeTab.FAVORITES -> SavedRoute(viewModel = savedViewModel)
                     HomeTab.SETTINGS -> SettingsRoute(viewModel = settingsViewModel, onNavigate = onNavigate)
                 }
             }
@@ -223,43 +226,7 @@ private fun SearchTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpen: 
             ListingCard(
                 listing = listing,
                 isFavorite = listing.id in state.favoriteIds,
-                onToggleFavorite = { onIntent(HomeIntent.ToggleFavorite(listing.id)) },
-                onClick = { onOpen(listing.id) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun FavoritesTab(state: HomeState, onIntent: (HomeIntent) -> Unit, onOpen: (Long) -> Unit) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 300.dp),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                text = stringResource(Res.string.tab_favorites),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        if (state.favorites.isEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                EmptyState(
-                    icon = Res.drawable.ic_favorite_border,
-                    title = stringResource(Res.string.favorites_empty_title),
-                    text = stringResource(Res.string.favorites_empty),
-                )
-            }
-        }
-        items(state.favorites, key = { it.id }) { listing ->
-            ListingCard(
-                listing = listing,
-                isFavorite = true,
-                onToggleFavorite = { onIntent(HomeIntent.ToggleFavorite(listing.id)) },
+                onToggleFavorite = { onIntent(HomeIntent.ToggleFavorite(listing)) },
                 onClick = { onOpen(listing.id) },
             )
         }

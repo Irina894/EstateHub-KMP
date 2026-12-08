@@ -29,7 +29,7 @@ class HomeViewModel(
             .distinctUntilChanged()
             .onEach { refresh() }
             .launchIn(viewModelScope)
-        // Обрані зберігаються в settings і спільні з екраном деталей
+        // Обрані зберігаються в БД (Room) і спільні з екраном деталей та каталогом
         observeFavorites()
             .onEach { ids ->
                 reduce { copy(favoriteIds = ids) }
@@ -49,7 +49,7 @@ class HomeViewModel(
                 reduce { copy(category = intent.category) }
                 refresh()
             }
-            is HomeIntent.ToggleFavorite -> toggleFavorite(intent.id)
+            is HomeIntent.ToggleFavorite -> toggleFavorite(intent.listing)
         }
     }
 

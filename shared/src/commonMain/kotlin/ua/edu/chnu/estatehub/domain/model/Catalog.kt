@@ -11,3 +11,9 @@ data class CatalogPage(
 ) {
     val hasMore: Boolean get() = items.isNotEmpty() && offset + items.size < total
 }
+
+/** Результат запиту 1:N з БД: рієлтор і його збережені оголошення. */
+data class RealtorListings(
+    val realtor: Realtor,
+    val listings: List<Listing>,
+)

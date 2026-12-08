@@ -41,7 +41,7 @@ class CatalogViewModel(
     /** Обране оголошення для панелі деталей (list-detail). */
     val selected: StateFlow<Listing?> = _selected.asStateFlow()
 
-    /** Обрані (серце) спільні з рештою застосунку. */
+    /** Ідентифікатори оголошень, збережених у БД: з них будується стан іконки (заповнена/контурна). */
     val favoriteIds: StateFlow<Set<Long>> =
         observeFavorites().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
@@ -53,7 +53,7 @@ class CatalogViewModel(
         _selected.value = null
     }
 
-    fun toggleFavorite(id: Long) = toggleFavorite.invoke(id)
+    fun toggleFavorite(listing: Listing) = toggleFavorite.invoke(listing)
 
     private companion object {
         const val PAGE_SIZE = 20

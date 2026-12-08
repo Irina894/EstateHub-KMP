@@ -6,9 +6,16 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room3)
 }
 
 kotlin {
+    compilerOptions {
+        // EstateHubDatabaseConstructor - expect object, actual для нього генерує Room (KSP)
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     jvm()
 
     android {
@@ -64,6 +71,8 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinxJson)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ksafe)
+            implementation(libs.androidx.room3.runtime)
+            implementation(libs.androidx.sqlite.bundled)
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -82,4 +91,12 @@ compose.resources {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+    // Room-компілятор (KSP) генерує реалізації DAO й бази окремо для кожної цілі застосунку
+    add("kspAndroid", libs.androidx.room3.compiler)
+    add("kspJvm", libs.androidx.room3.compiler)
+}
+
+// Схеми бази (JSON) зберігаються в git: за ними Room перевіряє міграції (наступна лабораторна)
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }

@@ -26,7 +26,7 @@ class DetailsViewModel(
                 if (currentState.loaded && currentState.listing?.id == intent.listingId) return
                 reduce { copy(listing = getListingById(intent.listingId), loaded = true) }
             }
-            DetailsIntent.ToggleFavorite -> currentState.listing?.let { toggleFavorite(it.id) }
+            DetailsIntent.ToggleFavorite -> currentState.listing?.let { toggleFavorite(it) }
         }
     }
 }

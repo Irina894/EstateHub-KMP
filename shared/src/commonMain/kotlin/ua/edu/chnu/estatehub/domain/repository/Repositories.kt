@@ -1,10 +1,12 @@
 package ua.edu.chnu.estatehub.domain.repository
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import ua.edu.chnu.estatehub.domain.model.AppSettings
 import ua.edu.chnu.estatehub.domain.model.AuthResult
 import ua.edu.chnu.estatehub.domain.model.CatalogPage
 import ua.edu.chnu.estatehub.domain.model.Listing
+import ua.edu.chnu.estatehub.domain.model.RealtorListings
 import ua.edu.chnu.estatehub.domain.model.ThemeMode
 import ua.edu.chnu.estatehub.domain.model.UserProfile
 import ua.edu.chnu.estatehub.locale.AppLanguage
@@ -37,10 +39,22 @@ interface ListingsRepository {
     fun getById(id: Long): Listing?
 }
 
-/** Обрані оголошення (ідентифікатори зберігаються через multiplatform-settings). */
+/**
+ * Обрані (збережені) оголошення. Зберігаються в БД Room, тому переживають перезапуск.
+ * Тап по серцю: оголошення є в БД - видаляється, немає - зберігається (разом з описом і рієлтором).
+ */
 interface FavoritesRepository {
     val favoriteIds: StateFlow<Set<Long>>
-    fun toggle(id: Long)
+    fun toggle(listing: Listing)
+}
+
+/** Читання збережених даних з БД: результати SQL-запитів для другої сторінки застосунку. */
+interface SavedListingsRepository {
+    /** Зв'язок 1:1: оголошення + розширений опис (і рієлтор). */
+    fun observeSaved(): Flow<List<Listing>>
+
+    /** Зв'язок 1:N: рієлтор + список його оголошень. */
+    fun observeRealtors(): Flow<List<RealtorListings>>
 }
 
 /**

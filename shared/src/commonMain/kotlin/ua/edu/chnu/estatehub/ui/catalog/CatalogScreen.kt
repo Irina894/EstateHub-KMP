@@ -59,7 +59,7 @@ fun CatalogRoute(viewModel: CatalogViewModel) {
         DetailsScreen(
             state = DetailsState(listing = listing, loaded = true, favoriteIds = favoriteIds),
             onIntent = { intent ->
-                if (intent is DetailsIntent.ToggleFavorite) viewModel.toggleFavorite(listing.id)
+                if (intent is DetailsIntent.ToggleFavorite) viewModel.toggleFavorite(listing)
             },
             onBack = viewModel::clearSelection,
             showBack = showBack,
@@ -116,7 +116,7 @@ private fun CatalogList(
     selectedId: Long?,
     favoriteIds: Set<Long>,
     onOpen: (Listing) -> Unit,
-    onToggleFavorite: (Long) -> Unit,
+    onToggleFavorite: (Listing) -> Unit,
     listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
@@ -177,7 +177,7 @@ private fun CatalogList(
                     listing = listing,
                     isFavorite = listing.id in favoriteIds,
                     selected = listing.id == selectedId,
-                    onToggleFavorite = { onToggleFavorite(listing.id) },
+                    onToggleFavorite = { onToggleFavorite(listing) },
                     onClick = { onOpen(listing) },
                 )
             }

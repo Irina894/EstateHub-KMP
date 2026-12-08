@@ -111,4 +111,11 @@
     <string name="catalog_empty">Каталог порожній. Спробуйте оновити.</string>
     <string name="catalog_select_title">Оберіть елемент</string>
     <string name="catalog_select_hint">Тут з’являться деталі.</string>
+
+    <string name="saved_title">Збережені оголошення</string>
+    <string name="saved_empty_title">Поки нічого не збережено</string>
+    <string name="saved_empty">Натисніть серце на оголошенні в каталозі, щоб зберегти його в локальній базі даних.</string>
+    <string name="saved_realtors_title">Рієлтори</string>
+    <string name="saved_realtor_count">Збережених оголошень: %1$d</string>
+    <string name="tab_saved">Збережені</string>
 </resources>

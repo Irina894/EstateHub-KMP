@@ -11,6 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import org.koin.compose.KoinApplication
 import org.koin.dsl.module
+import ua.edu.chnu.estatehub.data.local.db.getRoomDatabase
+import ua.edu.chnu.estatehub.data.local.db.rememberDatabaseBuilder
 import ua.edu.chnu.estatehub.data.local.rememberKSafe
 import org.koin.compose.viewmodel.koinViewModel
 import ua.edu.chnu.estatehub.di.appModule
@@ -25,7 +27,16 @@ import ua.edu.chnu.estatehub.ui.theme.EstateHubTheme
 @Composable
 fun App() {
     val ksafe = rememberKSafe()
-    KoinApplication(application = { modules(appModule, module { single { ksafe } }) }) {
+    val databaseBuilder = rememberDatabaseBuilder()
+    // Один екземпляр бази на весь застосунок: Koin single створює її при першому зверненні
+    KoinApplication(
+        application = {
+            modules(appModule, module {
+                single { ksafe }
+                single { getRoomDatabase(databaseBuilder) }
+            })
+        },
+    ) {
         AppRoot()
     }
 }

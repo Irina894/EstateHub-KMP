@@ -37,6 +37,7 @@ fun AppNavigation(
                 HomeRoute(
                     homeViewModel = koinViewModel(),
                     catalogViewModel = koinViewModel(),
+                    savedViewModel = koinViewModel(),
                     settingsViewModel = koinViewModel(),
                     onNavigate = onNavigate,
                     onOpenDetails = { id -> onPush(Route.Details(id)) },

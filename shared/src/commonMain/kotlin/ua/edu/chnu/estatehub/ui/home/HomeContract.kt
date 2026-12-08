@@ -18,5 +18,5 @@ sealed interface HomeIntent {
     data class SelectTab(val tab: HomeTab) : HomeIntent
     data class QueryChanged(val query: String) : HomeIntent
     data class CategorySelected(val category: ListingCategory?) : HomeIntent
-    data class ToggleFavorite(val id: Long) : HomeIntent
+    data class ToggleFavorite(val listing: Listing) : HomeIntent
 }

@@ -4,7 +4,7 @@ import com.russhwolf.settings.Settings
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import ua.edu.chnu.estatehub.data.AppSettingsRepositoryImpl
-import ua.edu.chnu.estatehub.data.FavoritesRepositoryImpl
+import ua.edu.chnu.estatehub.data.RoomListingsRepository
 import ua.edu.chnu.estatehub.data.InMemoryListingsRepository
 import ua.edu.chnu.estatehub.data.AuthRepositoryImpl
 import ua.edu.chnu.estatehub.data.local.KSafeTokenStorage
@@ -27,6 +27,10 @@ import ua.edu.chnu.estatehub.domain.repository.CatalogRepository
 import ua.edu.chnu.estatehub.domain.repository.FavoritesRepository
 import ua.edu.chnu.estatehub.domain.repository.ListingsRepository
 import ua.edu.chnu.estatehub.domain.repository.OnboardingRepository
+import ua.edu.chnu.estatehub.domain.repository.SavedListingsRepository
+import ua.edu.chnu.estatehub.domain.usecase.ObserveRealtorsWithListingsUseCase
+import ua.edu.chnu.estatehub.domain.usecase.ObserveSavedListingsUseCase
+import ua.edu.chnu.estatehub.ui.saved.SavedViewModel
 import ua.edu.chnu.estatehub.domain.usecase.GetCatalogPageUseCase
 import ua.edu.chnu.estatehub.domain.usecase.GetCurrentUserUseCase
 import ua.edu.chnu.estatehub.domain.usecase.GetListingByIdUseCase
@@ -77,7 +81,10 @@ val appModule = module {
     single<AuthRepository> { AuthRepositoryImpl(get(), get(), get()) }
     single<AppSettingsRepository> { AppSettingsRepositoryImpl(get()) }
     single<ListingsRepository> { InMemoryListingsRepository() }
-    single<FavoritesRepository> { FavoritesRepositoryImpl(get()) }
+    // Лаб. 9: БД Room (EstateHubDatabase створює App() через платформний builder) - єдине сховище збережених оголошень
+    single { RoomListingsRepository(get()) }
+    single<FavoritesRepository> { get<RoomListingsRepository>() }
+    single<SavedListingsRepository> { get<RoomListingsRepository>() }
 
     // --- use cases
     factory { IsOnboardingCompletedUseCase(get()) }
@@ -100,6 +107,8 @@ val appModule = module {
     factory { GetCatalogPageUseCase(get()) }
     factory { ObserveFavoritesUseCase(get()) }
     factory { ToggleFavoriteUseCase(get()) }
+    factory { ObserveSavedListingsUseCase(get()) }
+    factory { ObserveRealtorsWithListingsUseCase(get()) }
 
     // --- ViewModels
     viewModel { MainViewModel(get(), get(), get(), get(), get()) }
@@ -107,6 +116,7 @@ val appModule = module {
     viewModel { AuthViewModel(get(), get(), get()) }
     viewModel { HomeViewModel(get(), get(), get()) }
     viewModel { CatalogViewModel(get(), get(), get()) }
+    viewModel { SavedViewModel(get(), get(), get(), get()) }
     viewModel { DetailsViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get()) }
 }
