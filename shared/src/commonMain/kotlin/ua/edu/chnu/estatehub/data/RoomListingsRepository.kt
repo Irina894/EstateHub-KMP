@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Clock
 import ua.edu.chnu.estatehub.data.local.db.EstateHubDatabase
 import ua.edu.chnu.estatehub.data.local.db.RealtorEntity
 import ua.edu.chnu.estatehub.data.local.db.toDetailsEntity
@@ -60,7 +61,7 @@ class RoomListingsRepository(database: EstateHubDatabase) : FavoritesRepository,
         val realtorId = realtor?.let {
             realtors.findIdByPhone(it.phone) ?: realtors.insert(RealtorEntity(name = it.name, phone = it.phone))
         }
-        properties.insert(listing.toPropertyEntity(realtorId))
+        properties.insert(listing.toPropertyEntity(realtorId, savedAt = Clock.System.now().toEpochMilliseconds()))
         details.insert(listing.toDetailsEntity())
     }
 

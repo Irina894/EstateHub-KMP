@@ -5,7 +5,7 @@ import ua.edu.chnu.estatehub.domain.model.ListingCategory
 import ua.edu.chnu.estatehub.domain.model.ListingDetails
 import ua.edu.chnu.estatehub.domain.model.Realtor
 
-internal fun Listing.toPropertyEntity(realtorId: Long?) = PropertyEntity(
+internal fun Listing.toPropertyEntity(realtorId: Long?, savedAt: Long) = PropertyEntity(
     id = id,
     category = category.name,
     priceUsd = priceUsd,
@@ -18,6 +18,7 @@ internal fun Listing.toPropertyEntity(realtorId: Long?) = PropertyEntity(
     totalFloors = totalFloors,
     landAres = landAres,
     realtorId = realtorId,
+    savedAt = savedAt,
 )
 
 internal fun Listing.toDetailsEntity() = PropertyDetailsEntity(

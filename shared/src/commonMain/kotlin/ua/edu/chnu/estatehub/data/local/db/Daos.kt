@@ -47,7 +47,7 @@ interface PropertyDao {
     @Query("DELETE FROM properties WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT * FROM properties ORDER BY rowid DESC")
+    @Query("SELECT * FROM properties ORDER BY savedAt DESC, rowid DESC")
     fun observeAll(): Flow<List<PropertyEntity>>
 
     /** Лише ідентифікатори: за ними список з мережі малює заповнену або контурну іконку. */
@@ -58,7 +58,7 @@ interface PropertyDao {
     suspend fun count(id: Long): Int
 
     @Transaction
-    @Query("SELECT * FROM properties ORDER BY rowid DESC")
+    @Query("SELECT * FROM properties ORDER BY savedAt DESC, rowid DESC")
     fun observePropertyWithDetails(): Flow<List<PropertyWithDetails>>
 }
 

@@ -1,5 +1,6 @@
 package ua.edu.chnu.estatehub.data.local.db
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -10,7 +11,11 @@ import kotlinx.coroutines.IO
 
 @Database(
     entities = [RealtorEntity::class, PropertyEntity::class, PropertyDetailsEntity::class],
-    version = 1,
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), // новий стовпець properties.savedAt з defaultValue = "0"
+    ],
 )
 @ConstructedBy(EstateHubDatabaseConstructor::class)
 abstract class EstateHubDatabase : RoomDatabase() {

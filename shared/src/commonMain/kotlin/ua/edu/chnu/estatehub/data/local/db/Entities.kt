@@ -1,5 +1,6 @@
 package ua.edu.chnu.estatehub.data.local.db
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
@@ -12,8 +13,11 @@ import androidx.room3.PrimaryKey
  *   realtors 1 ──< N properties 1 ── 1 property_details
  *
  * НАВМИСНІ ВІДХИЛЕННЯ для наступної лабораторної (міграції):
- *   - у properties НЕМАЄ стовпця savedAt (час збереження): його додаватиме міграція 1 -> 2;
- *   - у properties ЗАЙВИЙ стовпець address (дублює city + street): його прибиратиме міграція.
+ *   - [версія 1] у properties не було стовпця savedAt -> версія 2 додає його (автоміграція 1 -> 2);
+ *   - у properties ЗАЙВИЙ стовпець address (дублює city + street) - залишено як є.
+ *
+ * ІСТОРІЯ ВЕРСІЙ (Лаб. 10): 1 -> 2 новий стовпець savedAt; 2 -> 3 стовпець areaM2 перейменовано;
+ * 3 -> 4 realtors.name розділено на firstName + lastName (ручна міграція).
  */
 
 /** Рієлтор (поля realtorName/realtorPhone з JSON). Телефон унікальний: один рієлтор на всі свої оголошення. */
@@ -53,6 +57,9 @@ data class PropertyEntity(
     val totalFloors: Int?,
     val landAres: Int?,
     val realtorId: Long?,
+    /** Час збереження (мс, epoch). Обов'язковий стовпець: SQL-default потрібен, щоб старі рядки отримали значення. */
+    @ColumnInfo(defaultValue = "0")
+    val savedAt: Long = 0,
 )
 
 /** Розширений опис: зв'язок 1:1 з properties (спільний ключ). Видаляється разом з оголошенням (CASCADE). */

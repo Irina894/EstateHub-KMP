@@ -77,6 +77,10 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp)
         }
+        jvmTest.dependencies {
+            // MigrationTestHelper: створює базу старої версії зі schemas/N.json і перевіряє міграції
+            implementation(libs.androidx.room3.testing)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.ktor.client.mock)
