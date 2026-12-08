@@ -30,7 +30,13 @@ internal fun Listing.toDetailsEntity() = PropertyDetailsEntity(
     yearBuilt = details.yearBuilt,
 )
 
-internal fun RealtorEntity.toDomain() = Realtor(name = name, phone = phone)
+internal fun RealtorEntity.toDomain() = Realtor(name = "$firstName $lastName".trim(), phone = phone)
+
+/** "Олена Мельник" -> ("Олена", "Мельник"); одне слово -> прізвище порожнє. */
+internal fun Realtor.splitName(): Pair<String, String> {
+    val parts = name.trim().split(" ", limit = 2)
+    return parts[0] to parts.getOrElse(1) { "" }.trim()
+}
 
 internal fun PropertyEntity.toListing(details: PropertyDetailsEntity?, realtor: Realtor?) = Listing(
     id = id,

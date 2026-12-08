@@ -20,7 +20,7 @@ interface RealtorDao {
     @Query("DELETE FROM realtors WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT * FROM realtors ORDER BY name")
+    @Query("SELECT * FROM realtors ORDER BY lastName, firstName")
     fun observeAll(): Flow<List<RealtorEntity>>
 
     @Query("SELECT id FROM realtors WHERE phone = :phone LIMIT 1")
@@ -31,7 +31,7 @@ interface RealtorDao {
     suspend fun deleteWithoutProperties()
 
     @Transaction
-    @Query("SELECT * FROM realtors ORDER BY name")
+    @Query("SELECT * FROM realtors ORDER BY lastName, firstName")
     fun observeRealtorWithPropertyList(): Flow<List<RealtorWithProperties>>
 }
 

@@ -47,7 +47,7 @@ class PropertyDaoTest {
 
     @Test
     fun oneToMany_realtorWithProperties() = runTest {
-        val realtorId = db.realtorDao().insert(RealtorEntity(name = "Олена", phone = "+380501112233"))
+        val realtorId = db.realtorDao().insert(RealtorEntity(firstName = "Олена", lastName = "Мельник", phone = "+380501112233"))
         db.propertyDao().insert(property(1, realtorId))
         db.propertyDao().insert(property(2, realtorId))
 

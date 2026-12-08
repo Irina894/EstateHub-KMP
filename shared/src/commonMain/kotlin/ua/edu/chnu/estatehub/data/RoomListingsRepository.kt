@@ -18,6 +18,7 @@ import ua.edu.chnu.estatehub.data.local.db.RealtorEntity
 import ua.edu.chnu.estatehub.data.local.db.toDetailsEntity
 import ua.edu.chnu.estatehub.data.local.db.toDomain
 import ua.edu.chnu.estatehub.data.local.db.toListing
+import ua.edu.chnu.estatehub.data.local.db.splitName
 import ua.edu.chnu.estatehub.data.local.db.toPropertyEntity
 import ua.edu.chnu.estatehub.domain.model.Listing
 import ua.edu.chnu.estatehub.domain.model.RealtorListings
@@ -59,7 +60,9 @@ class RoomListingsRepository(database: EstateHubDatabase) : FavoritesRepository,
     private suspend fun save(listing: Listing) {
         val realtor = listing.details.realtor
         val realtorId = realtor?.let {
-            realtors.findIdByPhone(it.phone) ?: realtors.insert(RealtorEntity(name = it.name, phone = it.phone))
+            val (firstName, lastName) = it.splitName()
+            realtors.findIdByPhone(it.phone)
+                ?: realtors.insert(RealtorEntity(firstName = firstName, lastName = lastName, phone = it.phone))
         }
         properties.insert(listing.toPropertyEntity(realtorId, savedAt = Clock.System.now().toEpochMilliseconds()))
         details.insert(listing.toDetailsEntity())

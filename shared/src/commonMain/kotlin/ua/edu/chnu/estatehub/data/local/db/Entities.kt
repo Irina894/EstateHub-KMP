@@ -20,14 +20,15 @@ import androidx.room3.PrimaryKey
  * 3 -> 4 realtors.name розділено на firstName + lastName (ручна міграція).
  */
 
-/** Рієлтор (поля realtorName/realtorPhone з JSON). Телефон унікальний: один рієлтор на всі свої оголошення. */
+/** Рієлтор (поля realtorName/realtorPhone з JSON; ім'я розкладається на firstName і lastName). Телефон унікальний: один рієлтор на всі свої оголошення. */
 @Entity(
     tableName = "realtors",
     indices = [Index(value = ["phone"], unique = true)],
 )
 data class RealtorEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String,
+    val firstName: String, // версія 4: realtors.name розділено на firstName + lastName
+    val lastName: String,
     val phone: String,
 )
 

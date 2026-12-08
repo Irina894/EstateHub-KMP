@@ -11,7 +11,7 @@ import kotlinx.coroutines.IO
 
 @Database(
     entities = [RealtorEntity::class, PropertyEntity::class, PropertyDetailsEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // новий стовпець properties.savedAt з defaultValue = "0"
@@ -34,6 +34,7 @@ expect object EstateHubDatabaseConstructor : RoomDatabaseConstructor<EstateHubDa
 /** Єдина точка створення бази: однаковий драйвер SQLite (bundled) і корутинний контекст запитів на всіх платформах. */
 fun getRoomDatabase(builder: RoomDatabase.Builder<EstateHubDatabase>): EstateHubDatabase =
     builder
+        .addMigrations(MIGRATION_3_4) // ручні міграції треба реєструвати (автоміграції - ні)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
