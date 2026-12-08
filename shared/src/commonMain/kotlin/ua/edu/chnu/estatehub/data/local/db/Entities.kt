@@ -51,6 +51,7 @@ data class PropertyEntity(
     val city: String,
     val street: String,
     val address: String, // зайвий (навмисно): city + street
+    @ColumnInfo(name = "totalAreaM2") // версія 3: стовпець areaM2 перейменовано (Kotlin-властивість та сама)
     val areaM2: Int,
     val rooms: Int?,
     val floor: Int?,

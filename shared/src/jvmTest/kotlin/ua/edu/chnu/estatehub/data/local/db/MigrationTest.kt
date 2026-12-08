@@ -28,6 +28,47 @@ class MigrationTest {
         databaseFactory = { EstateHubDatabaseConstructor.initialize() },
     )
 
+    /** 2 -> 3: дані збереглись у перейменованому стовпці totalAreaM2. */
+    @Test
+    fun migrate2To3_dataKeptInRenamedColumn() = runTest {
+        helper.createDatabase(2).apply {
+            execSQL(
+                "INSERT INTO properties (id, category, priceUsd, city, street, address, areaM2, rooms, floor, totalFloors, landAres, realtorId, savedAt) " +
+                    "VALUES (1, 'HOUSE', 120000, 'Чернівці', 'вул. Лісова, 5', 'Чернівці, вул. Лісова, 5', 95, 4, 1, 2, 6, NULL, 1700000000000)",
+            )
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(3)
+
+        connection.querySingleRow("SELECT totalAreaM2, city, savedAt FROM properties WHERE id = 1") {
+            assertEquals(95, getLong(0), "Значення площі має опинитись у totalAreaM2")
+            assertEquals("Чернівці", getText(1))
+            assertEquals(1700000000000, getLong(2))
+        }
+        connection.close()
+    }
+
+    /** Наскрізно: база версії 1 доходить до версії 3 (площа зберіглась, savedAt = 0). */
+    @Test
+    fun migrateAll_from1To3() = runTest {
+        helper.createDatabase(1).apply {
+            execSQL(
+                "INSERT INTO properties (id, category, priceUsd, city, street, address, areaM2, rooms, floor, totalFloors, landAres, realtorId) " +
+                    "VALUES (7, 'APARTMENT', 70000, 'Київ', 'вул. Хрещатик, 7', 'Київ, вул. Хрещатик, 7', 61, 3, 5, 9, NULL, NULL)",
+            )
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(3)
+
+        connection.querySingleRow("SELECT totalAreaM2, savedAt FROM properties WHERE id = 7") {
+            assertEquals(61, getLong(0))
+            assertEquals(0, getLong(1))
+        }
+        connection.close()
+    }
+
     /** 1 -> 2: старі рядки отримали значення за замовчуванням (savedAt = 0), решта даних не змінилась. */
     @Test
     fun migrate1To2_oldRowsGetDefaultSavedAt() = runTest {
