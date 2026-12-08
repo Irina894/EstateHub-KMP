@@ -1,0 +1,70 @@
+package ua.edu.chnu.estatehub.data
+
+import co.touchlab.kermit.Logger
+import com.russhwolf.settings.Settings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import ua.edu.chnu.estatehub.domain.model.AppSettings
+import ua.edu.chnu.estatehub.domain.model.ThemeMode
+import ua.edu.chnu.estatehub.domain.repository.AppSettingsRepository
+import ua.edu.chnu.estatehub.domain.repository.OnboardingRepository
+import ua.edu.chnu.estatehub.locale.AppLanguage
+import ua.edu.chnu.estatehub.locale.systemLanguageCode
+class OnboardingRepositoryImpl(private val settings: Settings) : OnboardingRepository {
+    private val log = Logger.withTag("OnboardingRepository")
+
+    override fun isCompleted(): Boolean = settings.getBoolean(KEY_COMPLETED, false)
+
+    override fun setCompleted(completed: Boolean) {
+        settings.putBoolean(KEY_COMPLETED, completed)
+        log.i { "onboardingCompleted = $completed" }
+    }
+
+    private companion object {
+        const val KEY_COMPLETED = "onboarding_completed"
+    }
+}
+
+class AppSettingsRepositoryImpl(private val store: Settings) : AppSettingsRepository {
+    private val log = Logger.withTag("AppSettings")
+
+    private val _settings = MutableStateFlow(load())
+    override val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+
+    override fun setThemeMode(mode: ThemeMode) {
+        store.putString(KEY_THEME, mode.name)
+        _settings.update { it.copy(themeMode = mode) }
+        log.i { "themeMode = $mode" }
+    }
+
+    override fun setLanguage(language: AppLanguage) {
+        store.putString(KEY_LANGUAGE, language.code)
+        _settings.update { it.copy(language = language) }
+        log.i { "language = ${language.code}" }
+    }
+
+    override fun setNotificationsEnabled(enabled: Boolean) {
+        store.putBoolean(KEY_NOTIFICATIONS, enabled)
+        _settings.update { it.copy(notificationsEnabled = enabled) }
+    }
+
+    private fun load(): AppSettings {
+        val theme = store.getStringOrNull(KEY_THEME)
+            ?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
+            ?: ThemeMode.SYSTEM
+        val language = AppLanguage.fromCode(store.getStringOrNull(KEY_LANGUAGE) ?: systemLanguageCode())
+        return AppSettings(
+            themeMode = theme,
+            language = language,
+            notificationsEnabled = store.getBoolean(KEY_NOTIFICATIONS, true),
+        )
+    }
+
+    private companion object {
+        const val KEY_THEME = "theme_mode"
+        const val KEY_LANGUAGE = "language"
+        const val KEY_NOTIFICATIONS = "notifications"
+    }
+}
